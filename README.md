@@ -62,6 +62,8 @@ Useful options:
 
 Logs are written to `logs/nids-events.jsonl` by default.
 
+For a Linux VM-specific bring-up path, see [docs/linux-bringup.md](docs/linux-bringup.md).
+
 ## Repo Layout
 
 ```text
