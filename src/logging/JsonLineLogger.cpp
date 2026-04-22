@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -89,8 +90,20 @@ void appendStringField(std::ostringstream& stream, bool& first, std::string_view
 
 template <typename T>
 void appendNumberField(std::ostringstream& stream, bool& first, std::string_view key, const T value) {
+    using NormalizedT = std::remove_cv_t<std::remove_reference_t<T>>;
+
     appendFieldPrefix(stream, first, key);
-    stream << value;
+    if constexpr (std::is_integral_v<NormalizedT> &&
+                  sizeof(NormalizedT) == 1U &&
+                  !std::is_same_v<NormalizedT, bool>) {
+        if constexpr (std::is_signed_v<NormalizedT>) {
+            stream << static_cast<int>(value);
+        } else {
+            stream << static_cast<unsigned int>(value);
+        }
+    } else {
+        stream << value;
+    }
 }
 
 void appendBoolField(std::ostringstream& stream, bool& first, std::string_view key, const bool value) {

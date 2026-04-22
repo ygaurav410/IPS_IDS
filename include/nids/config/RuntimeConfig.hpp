@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <string>
 
 namespace nids::config {
@@ -24,6 +25,17 @@ struct LoggingConfig {
     bool mirrorToStdout{true};
 };
 
+struct DetectionConfig {
+    std::string rulesPath{"rules/local.rules"};
+    bool signatureEngineEnabled{true};
+    bool anomalyEngineEnabled{true};
+    std::size_t portScanUniquePortThreshold{10};
+    int portScanWindowMs{5000};
+    std::size_t trafficSpikePacketThreshold{50};
+    int trafficSpikeWindowMs{1000};
+    int anomalyAlertCooldownMs{5000};
+};
+
 struct PreventionConfig {
     bool enabled{false};
     bool failSafeMode{true};
@@ -33,6 +45,7 @@ struct PreventionConfig {
 struct RuntimeConfig {
     CaptureConfig capture{};
     LoggingConfig logging{};
+    DetectionConfig detection{};
     PreventionConfig prevention{};
 };
 
@@ -40,4 +53,3 @@ RuntimeConfig parseCommandLine(int argc, char** argv);
 std::string buildUsage(const std::string& executableName);
 
 }  // namespace nids::config
-

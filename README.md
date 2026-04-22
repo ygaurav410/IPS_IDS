@@ -14,15 +14,19 @@ Implemented now:
 - Ethernet + IPv4 + TCP/UDP/ICMP parsing
 - Structured JSON-lines packet logging
 - Modular interfaces for detection, decision, and prevention
-- A smoke test for the parser without requiring live traffic
+- Snort-inspired signature rule parser
+- Signature detection over parsed headers and payload content
+- Anomaly detection for TCP SYN port scans and traffic spikes
+- Composite detection pipeline so signatures and anomalies run together
+- Smoke tests for parser, logger, rule parsing, and signature matching
 
 Planned next:
 
-1. Snort-inspired rule grammar and parser
-2. Signature engine over parsed headers and payload
-3. Port-scan and threshold anomaly detectors
-4. Safe prevention integration with `iptables`/`nftables`
-5. Multithreaded capture-to-analysis pipeline
+1. Port-scan and threshold anomaly detectors
+2. Safe prevention integration with `iptables`/`nftables`
+3. Multithreaded capture-to-analysis pipeline
+4. Flow tracking and stateful inspection
+5. Dashboard and operational telemetry
 
 ## Build
 
@@ -45,7 +49,7 @@ ctest --test-dir build --output-on-failure
 Example:
 
 ```bash
-sudo ./build/nids_sensor --interface eth0 --filter "tcp or udp or icmp" --count 200
+sudo ./build/nids_sensor --interface eth0 --rules rules/local.rules --filter "tcp or udp or icmp" --count 200
 ```
 
 Useful options:
@@ -53,12 +57,14 @@ Useful options:
 - `--interface`, `-i`: capture interface, required
 - `--filter`, `-f`: BPF filter passed to `libpcap`
 - `--output`, `-o`: JSONL log file path
+- `--rules`: signature rule file path
 - `--count`, `-c`: stop after `N` packets
 - `--timeout-ms`: pcap read timeout
 - `--snaplen`: snapshot length
 - `--buffer-size`: capture buffer size in bytes
 - `--no-promisc`: disable promiscuous mode
 - `--quiet`: disable stdout mirroring
+- `--no-signatures`: disable signature detection
 
 Logs are written to `logs/nids-events.jsonl` by default.
 
@@ -90,5 +96,39 @@ tests/          Parser and module smoke tests
 - Parsing is pure and synchronous today, which makes it easy to unit test with crafted byte streams.
 - Detection logic is not hardcoded into the pipeline. The pipeline depends only on `IDetectionEngine`, `IDecisionEngine`, and `IPreventionController`.
 - Prevention is fail-safe by default. The current controller is a no-op to keep Phase 1 safe.
+
+## Signature Rules
+
+The current rule engine supports a focused Snort-inspired subset:
+
+```text
+alert <protocol> <src_ip> <src_port> <direction> <dst_ip> <dst_port> (msg:"..."; sid:<id>; rev:<n>; severity:<level>; itype:<0-255>; icode:<0-255>; content:"...";)
+```
+
+Supported values:
+
+- Protocols: `any`, `ip`, `tcp`, `udp`, `icmp`
+- Direction: `->`, `<>`
+- Address matchers: `any` or exact IPv4
+- Port matchers: `any` or exact numeric port
+- Options: `msg`, `sid`, `rev`, `severity`, `itype`, `icode`, `content`
+
+`content` supports ASCII strings and hex blocks such as `|08 00|` or `|90 90|`.
+
+## Anomaly Detection
+
+The current anomaly engine adds two safety-first detectors:
+
+- TCP SYN port scan detection: one source touches many unique destination ports within a short window
+- Traffic spike detection: one source emits many packets within a short window
+
+Useful runtime controls:
+
+- `--no-anomalies`
+- `--port-scan-threshold <n>`
+- `--port-scan-window-ms <ms>`
+- `--traffic-spike-threshold <n>`
+- `--traffic-spike-window-ms <ms>`
+- `--anomaly-cooldown-ms <ms>`
 
 The deeper breakdown is in [docs/architecture.md](docs/architecture.md).

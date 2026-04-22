@@ -133,3 +133,83 @@ Before we move to Phase 2, I want you to confirm these four things:
 4. `logs/nids-events.jsonl` contains parsed TCP, UDP, or ICMP fields
 
 Once that is true, we move into the rule parser and signature engine.
+
+## 9. Signature Detection Validation
+
+After rebuilding with the Phase 2 changes:
+
+```bash
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+Start the sensor with the bundled rules:
+
+```bash
+sudo ./build/nids_sensor --interface eth0 --rules rules/local.rules --count 100
+```
+
+In another terminal, generate matching traffic:
+
+```bash
+ping -c 2 8.8.8.8
+```
+
+```bash
+curl -v http://example.com/admin
+```
+
+Then inspect the log:
+
+```bash
+grep '"event_type":"alert"' logs/nids-events.jsonl | tail -n 10
+```
+
+Expected alerts from the sample rules:
+
+- `ICMP echo observed`
+- `HTTP admin path request`
+
+## 10. Anomaly Detection Validation
+
+Rebuild first:
+
+```bash
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+Start the sensor with lower thresholds that are easier to validate in a lab VM:
+
+```bash
+sudo ./build/nids_sensor \
+  --interface eth0 \
+  --rules rules/local.rules \
+  --filter "tcp or udp or icmp" \
+  --port-scan-threshold 6 \
+  --traffic-spike-threshold 12 \
+  --count 400
+```
+
+In another terminal, trigger a TCP SYN scan:
+
+```bash
+nmap -sS -Pn -p 20-40 scanme.nmap.org
+```
+
+Then trigger a short traffic spike:
+
+```bash
+sudo ping -i 0.05 -c 20 8.8.8.8
+```
+
+Inspect anomaly alerts:
+
+```bash
+grep '"engine":"anomaly"' logs/nids-events.jsonl | tail -n 20
+```
+
+Expected anomaly signatures:
+
+- `anomaly.port_scan`
+- `anomaly.traffic_spike`

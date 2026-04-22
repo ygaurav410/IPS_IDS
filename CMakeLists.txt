@@ -20,6 +20,10 @@ endif ()
 
 add_library(nids_core STATIC
     src/config/RuntimeConfig.cpp
+    src/detection/AnomalyDetectionEngine.cpp
+    src/detection/CompositeDetectionEngine.cpp
+    src/detection/RuleParser.cpp
+    src/detection/SignatureDetectionEngine.cpp
     src/logging/JsonLineLogger.cpp
     src/parsing/PacketParser.cpp
     src/pipeline/PacketPipeline.cpp
@@ -102,3 +106,90 @@ endif ()
 
 add_test(NAME packet_parser_smoke COMMAND packet_parser_smoke)
 
+add_executable(json_line_logger_smoke
+    tests/json_line_logger_smoke.cpp
+)
+
+target_include_directories(json_line_logger_smoke
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(json_line_logger_smoke
+    PRIVATE
+        nids_core
+)
+
+if (MSVC)
+    target_compile_options(json_line_logger_smoke PRIVATE /W4 /permissive-)
+else ()
+    target_compile_options(json_line_logger_smoke PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif ()
+
+add_test(NAME json_line_logger_smoke COMMAND json_line_logger_smoke)
+
+add_executable(rule_parser_smoke
+    tests/rule_parser_smoke.cpp
+)
+
+target_include_directories(rule_parser_smoke
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(rule_parser_smoke
+    PRIVATE
+        nids_core
+)
+
+if (MSVC)
+    target_compile_options(rule_parser_smoke PRIVATE /W4 /permissive-)
+else ()
+    target_compile_options(rule_parser_smoke PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif ()
+
+add_test(NAME rule_parser_smoke COMMAND rule_parser_smoke)
+
+add_executable(signature_detection_smoke
+    tests/signature_detection_smoke.cpp
+)
+
+target_include_directories(signature_detection_smoke
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(signature_detection_smoke
+    PRIVATE
+        nids_core
+)
+
+if (MSVC)
+    target_compile_options(signature_detection_smoke PRIVATE /W4 /permissive-)
+else ()
+    target_compile_options(signature_detection_smoke PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif ()
+
+add_test(NAME signature_detection_smoke COMMAND signature_detection_smoke)
+
+add_executable(anomaly_detection_smoke
+    tests/anomaly_detection_smoke.cpp
+)
+
+target_include_directories(anomaly_detection_smoke
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(anomaly_detection_smoke
+    PRIVATE
+        nids_core
+)
+
+if (MSVC)
+    target_compile_options(anomaly_detection_smoke PRIVATE /W4 /permissive-)
+else ()
+    target_compile_options(anomaly_detection_smoke PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif ()
+
+add_test(NAME anomaly_detection_smoke COMMAND anomaly_detection_smoke)
