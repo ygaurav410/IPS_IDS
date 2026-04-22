@@ -19,14 +19,15 @@ Implemented now:
 - Anomaly detection for TCP SYN port scans and traffic spikes
 - Composite detection pipeline so signatures and anomalies run together
 - Smoke tests for parser, logger, rule parsing, and signature matching
+- Multi-page operational dashboard for overview, alerts, traffic, and control
 
 Planned next:
 
-1. Port-scan and threshold anomaly detectors
-2. Safe prevention integration with `iptables`/`nftables`
-3. Multithreaded capture-to-analysis pipeline
-4. Flow tracking and stateful inspection
-5. Dashboard and operational telemetry
+1. Safe prevention integration with `iptables`/`nftables`
+2. Multithreaded capture-to-analysis pipeline
+3. Flow tracking and stateful inspection
+4. Live telemetry/control bridge for the dashboard
+5. Authentication and operator-safe command execution
 
 ## Build
 
@@ -69,6 +70,33 @@ Useful options:
 Logs are written to `logs/nids-events.jsonl` by default.
 
 For a Linux VM-specific bring-up path, see [docs/linux-bringup.md](docs/linux-bringup.md).
+For dashboard design and control-bridge planning, see [docs/dashboard-architecture.md](docs/dashboard-architecture.md).
+
+## Dashboard
+
+The repo now includes a lightweight multi-page operator dashboard under `dashboard/`.
+
+Pages:
+
+- `dashboard/index.html`: overview
+- `dashboard/alerts.html`: alert triage
+- `dashboard/traffic.html`: traffic context
+- `dashboard/control.html`: capture profile builder and future control bridge surface
+
+Run it locally:
+
+```bash
+chmod +x scripts/serve_dashboard.sh
+./scripts/serve_dashboard.sh 8080
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8080
+```
+
+The dashboard works today by importing a real `logs/nids-events.jsonl` file from the browser. That makes it immediately usable for demos, triage, and operator review without waiting for the live backend bridge.
 
 ## Repo Layout
 
@@ -86,6 +114,7 @@ include/nids/
   prevention/   Safe blocking abstraction
 src/            Implementations
 docs/           Architecture and design notes
+dashboard/      Multi-page operator dashboard
 rules/          Future rule files
 tests/          Parser and module smoke tests
 ```

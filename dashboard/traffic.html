@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPS/IDS Dashboard Traffic</title>
+    <link rel="stylesheet" href="assets/dashboard.css">
+</head>
+<body data-page="traffic">
+    <div class="shell">
+        <header class="hero">
+            <div class="hero-top">
+                <div>
+                    <span class="eyebrow">Traffic Observatory</span>
+                    <h1>Traffic context, not just alerts.</h1>
+                    <p>A normal operator needs to see packet rhythm, top talkers, port concentration, and the most recent packet stream without opening raw logs in a terminal.</p>
+                    <div class="hero-meta">
+                        <span class="pill">Source: <strong data-bind="source-label">Loading</strong></span>
+                        <span class="pill" data-bind="packet-count">0 packets</span>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <label class="file-button">
+                        <input type="file" accept=".jsonl,.log,.txt" data-action="load-file">
+                        Load JSONL Log
+                    </label>
+                    <button class="button is-secondary" type="button" data-action="load-sample">Use Sample Data</button>
+                    <button class="button is-muted" type="button" data-action="clear-data">Reset Data</button>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <a class="nav-tab" href="index.html">Overview</a>
+                <a class="nav-tab" href="alerts.html">Alerts</a>
+                <a class="nav-tab is-active" href="traffic.html">Traffic</a>
+                <a class="nav-tab" href="control.html">Control</a>
+            </nav>
+        </header>
+
+        <section class="grid four" data-stagger>
+            <article class="panel metric-chip">
+                <strong data-bind="traffic-total-packets">0</strong>
+                <span>Total packet records</span>
+            </article>
+            <article class="panel metric-chip">
+                <strong data-bind="traffic-total-protocols">0</strong>
+                <span>Observed transport protocols</span>
+            </article>
+            <article class="panel metric-chip">
+                <strong data-bind="traffic-total-ports">0</strong>
+                <span>Unique destination ports</span>
+            </article>
+            <article class="panel metric-chip">
+                <strong data-bind="traffic-interfaces">n/a</strong>
+                <span>Capture interfaces in dataset</span>
+            </article>
+        </section>
+
+        <section class="grid two">
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Activity Window</h2>
+                        <p class="panel-copy">Traffic density across the current run.</p>
+                    </div>
+                </div>
+                <div data-bind="traffic-activity"></div>
+            </article>
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Protocol Breakdown</h2>
+                        <p class="panel-copy">TCP, UDP, ICMP, and anything else the parser emitted.</p>
+                    </div>
+                </div>
+                <div data-bind="traffic-protocol-breakdown"></div>
+            </article>
+        </section>
+
+        <section class="grid two">
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Destination Port Focus</h2>
+                        <p class="panel-copy">Which ports are attracting the most activity.</p>
+                    </div>
+                </div>
+                <div data-bind="traffic-port-breakdown"></div>
+            </article>
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Top Talkers</h2>
+                        <p class="panel-copy">Most active source addresses in the current log.</p>
+                    </div>
+                </div>
+                <div data-bind="traffic-talkers"></div>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Recent Packet Stream</h2>
+                    <p class="panel-copy">A quick rolling feed of parsed packet records and payload previews.</p>
+                </div>
+            </div>
+            <div data-bind="traffic-packet-stream"></div>
+        </section>
+    </div>
+
+    <script src="assets/dashboard.js"></script>
+</body>
+</html>

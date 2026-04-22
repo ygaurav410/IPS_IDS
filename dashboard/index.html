@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPS/IDS Dashboard Overview</title>
+    <link rel="stylesheet" href="assets/dashboard.css">
+</head>
+<body data-page="overview">
+    <div class="shell">
+        <header class="hero">
+            <div class="hero-top">
+                <div>
+                    <span class="eyebrow">Operational Telemetry Console</span>
+                    <h1>See the sensor like an operator, not a log parser.</h1>
+                    <p>This dashboard reads the same JSONL telemetry your NIDS/IPS already emits. Load a real `logs/nids-events.jsonl` file and move through alerts, traffic, and control views without leaving the browser.</p>
+                    <div class="hero-meta">
+                        <span class="pill">Source: <strong data-bind="source-label">Loading</strong></span>
+                        <span class="pill" data-bind="event-count">0 telemetry events</span>
+                        <span class="pill" data-bind="alert-count">0 alerts</span>
+                        <span class="pill" data-bind="packet-count">0 packets</span>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <label class="file-button">
+                        <input type="file" accept=".jsonl,.log,.txt" data-action="load-file">
+                        Load JSONL Log
+                    </label>
+                    <button class="button is-secondary" type="button" data-action="load-sample">Use Sample Data</button>
+                    <button class="button is-muted" type="button" data-action="clear-data">Reset Data</button>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <a class="nav-tab is-active" href="index.html">Overview</a>
+                <a class="nav-tab" href="alerts.html">Alerts</a>
+                <a class="nav-tab" href="traffic.html">Traffic</a>
+                <a class="nav-tab" href="control.html">Control</a>
+            </nav>
+        </header>
+
+        <section class="grid four" data-stagger>
+            <article class="panel kpi">
+                <span class="section-label">Telemetry Volume</span>
+                <div class="kpi-value" data-bind="overview-total-events">0</div>
+                <div class="kpi-label">Total structured events ingested</div>
+                <div class="kpi-trend">Packets, alerts, and system events from one source of truth</div>
+            </article>
+            <article class="panel kpi">
+                <span class="section-label">Alert Pressure</span>
+                <div class="kpi-value" data-bind="overview-total-alerts">0</div>
+                <div class="kpi-label">Signature and anomaly alerts</div>
+                <div class="kpi-trend">Use this to decide if tuning or prevention is next</div>
+            </article>
+            <article class="panel kpi">
+                <span class="section-label">Packet Flow</span>
+                <div class="kpi-value" data-bind="overview-total-packets">0</div>
+                <div class="kpi-label">Packet records parsed successfully</div>
+                <div class="kpi-trend">A fast pulse on capture health and traffic density</div>
+            </article>
+            <article class="panel kpi">
+                <span class="section-label">Exposure Surface</span>
+                <div class="kpi-value" data-bind="overview-unique-sources">0</div>
+                <div class="kpi-label">Unique source addresses observed</div>
+                <div class="kpi-trend">Useful for spotting noisy actors quickly</div>
+            </article>
+        </section>
+
+        <section class="grid two">
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Protocol Mix</h2>
+                        <p class="panel-copy">What your sensor is actually seeing on the wire right now.</p>
+                    </div>
+                </div>
+                <div data-bind="overview-protocol-chart"></div>
+            </article>
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Alert Severity Load</h2>
+                        <p class="panel-copy">Whether the current run is quiet, noisy, or heading toward triage.</p>
+                    </div>
+                </div>
+                <div data-bind="overview-severity-chart"></div>
+            </article>
+        </section>
+
+        <section class="grid two">
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Activity Window</h2>
+                        <p class="panel-copy">Event density over time. This is the fastest way to see spikes without reading logs line by line.</p>
+                    </div>
+                </div>
+                <div data-bind="overview-activity"></div>
+            </article>
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Top Talkers</h2>
+                        <p class="panel-copy">The noisiest sources in the current dataset.</p>
+                    </div>
+                </div>
+                <div data-bind="overview-top-talkers"></div>
+            </article>
+        </section>
+
+        <section class="grid two">
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Recent Alerts</h2>
+                        <p class="panel-copy">Operator-first alert feed with severity, signature, and endpoints.</p>
+                    </div>
+                    <a class="button" href="alerts.html">Deep Dive</a>
+                </div>
+                <div data-bind="overview-alert-feed"></div>
+            </article>
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Sensor System Events</h2>
+                        <p class="panel-copy">Startup, decision, and health events from the application layer.</p>
+                    </div>
+                </div>
+                <div data-bind="overview-system-feed"></div>
+            </article>
+        </section>
+
+        <p class="footer-note">Immediate operator workflow: load a real `logs/nids-events.jsonl`, inspect the alert feed, then move to `Traffic` for packet-level context and `Control` for repeatable run profiles.</p>
+    </div>
+
+    <script src="assets/dashboard.js"></script>
+</body>
+</html>

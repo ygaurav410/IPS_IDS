@@ -213,3 +213,27 @@ Expected anomaly signatures:
 
 - `anomaly.port_scan`
 - `anomaly.traffic_spike`
+
+## 11. Dashboard Review
+
+Once you have a real `logs/nids-events.jsonl`, open the dashboard:
+
+```bash
+chmod +x scripts/serve_dashboard.sh
+./scripts/serve_dashboard.sh 8080
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8080
+```
+
+Use `Load JSONL Log` and select `logs/nids-events.jsonl`.
+
+Recommended operator flow:
+
+1. `Overview` for posture and recent alerts
+2. `Alerts` for triage and filtering
+3. `Traffic` for packet context and top talkers
+4. `Control` for repeatable run profiles and command generation

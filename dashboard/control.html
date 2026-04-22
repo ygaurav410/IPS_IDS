@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPS/IDS Dashboard Control</title>
+    <link rel="stylesheet" href="assets/dashboard.css">
+</head>
+<body data-page="control">
+    <div class="shell">
+        <header class="hero">
+            <div class="hero-top">
+                <div>
+                    <span class="eyebrow">Operator Control Room</span>
+                    <h1>Turn terminal recipes into repeatable capture profiles.</h1>
+                    <p>The control surface is where we bridge from observability to action. Today it generates safe, repeatable run commands. Next we attach an authenticated control bridge for one-click execution.</p>
+                    <div class="hero-meta">
+                        <span class="pill">Source: <strong data-bind="source-label">Loading</strong></span>
+                        <span class="pill" data-bind="alert-count">0 alerts</span>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <label class="file-button">
+                        <input type="file" accept=".jsonl,.log,.txt" data-action="load-file">
+                        Load JSONL Log
+                    </label>
+                    <button class="button is-secondary" type="button" data-action="load-sample">Use Sample Data</button>
+                    <button class="button is-muted" type="button" data-action="clear-data">Reset Data</button>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <a class="nav-tab" href="index.html">Overview</a>
+                <a class="nav-tab" href="alerts.html">Alerts</a>
+                <a class="nav-tab" href="traffic.html">Traffic</a>
+                <a class="nav-tab is-active" href="control.html">Control</a>
+            </nav>
+        </header>
+
+        <section class="two-column">
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Capture Profile Builder</h2>
+                        <p class="panel-copy">Assemble the exact command you want operators to run. This page already makes terminal workflows more repeatable, and it becomes the future backend control contract.</p>
+                    </div>
+                </div>
+
+                <div class="grid two">
+                    <div class="field">
+                        <label for="control-interface">Interface</label>
+                        <input id="control-interface" type="text" value="eth0" data-control="interface">
+                    </div>
+                    <div class="field">
+                        <label for="control-rules">Rules Path</label>
+                        <input id="control-rules" type="text" value="rules/local.rules" data-control="rules">
+                    </div>
+                    <div class="field" style="grid-column: 1 / -1;">
+                        <label for="control-filter">BPF Filter</label>
+                        <input id="control-filter" type="text" value="tcp or udp or icmp" data-control="filter">
+                    </div>
+                    <div class="field">
+                        <label for="control-count">Packet Count</label>
+                        <input id="control-count" type="number" value="200" min="1" data-control="count">
+                    </div>
+                    <div class="field">
+                        <label for="control-port-scan-threshold">Port Scan Threshold</label>
+                        <input id="control-port-scan-threshold" type="number" value="10" min="1" data-control="port-scan-threshold">
+                    </div>
+                    <div class="field">
+                        <label for="control-traffic-spike-threshold">Traffic Spike Threshold</label>
+                        <input id="control-traffic-spike-threshold" type="number" value="50" min="1" data-control="traffic-spike-threshold">
+                    </div>
+                    <div class="field">
+                        <label for="control-quiet">Quiet Mode</label>
+                        <input id="control-quiet" type="checkbox" data-control="quiet">
+                    </div>
+                </div>
+
+                <p class="section-label" style="margin-top: 22px;">Generated Command</p>
+                <div class="code-block" data-bind="control-command"></div>
+
+                <div class="control-actions">
+                    <button class="button is-primary" type="button" data-action="copy-command">Copy Command</button>
+                    <button class="button" type="button" disabled>Execute via Bridge</button>
+                </div>
+
+                <p class="footer-note">`Execute via Bridge` stays disabled until we add the authenticated backend control service. That's a deliberate safety boundary, not a missing button.</p>
+            </article>
+
+            <aside class="stack">
+                <article class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Operator Recipes</h2>
+                            <p class="panel-copy">One-click presets for the runs we keep repeating during development.</p>
+                        </div>
+                    </div>
+                    <div class="recipe-grid">
+                        <button class="recipe-card" type="button" data-profile="baseline">
+                            <strong>Baseline Capture</strong>
+                            <div class="subtle">Balanced defaults for general visibility</div>
+                        </button>
+                        <button class="recipe-card" type="button" data-profile="signatures">
+                            <strong>Signature Validation</strong>
+                            <div class="subtle">Quiet capture tuned for alert verification</div>
+                        </button>
+                        <button class="recipe-card" type="button" data-profile="anomaly-lab">
+                            <strong>Anomaly Lab Run</strong>
+                            <div class="subtle">Lower thresholds for port-scan and spike testing</div>
+                        </button>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Recent Alerts</h2>
+                            <p class="panel-copy">Use the latest alert context to decide which profile to run next.</p>
+                        </div>
+                    </div>
+                    <div data-bind="control-recent-alerts"></div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Bridge Status</h2>
+                            <p class="panel-copy">The next layer needed for safe browser-driven execution.</p>
+                        </div>
+                    </div>
+                    <div data-bind="control-bridge-status"></div>
+                </article>
+            </aside>
+        </section>
+    </div>
+
+    <script src="assets/dashboard.js"></script>
+</body>
+</html>

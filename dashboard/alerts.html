@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPS/IDS Dashboard Alerts</title>
+    <link rel="stylesheet" href="assets/dashboard.css">
+</head>
+<body data-page="alerts">
+    <div class="shell">
+        <header class="hero">
+            <div class="hero-top">
+                <div>
+                    <span class="eyebrow">Alert Triage Console</span>
+                    <h1>Filter the noise, find the events that matter.</h1>
+                    <p>The alert view is built for triage: severity filtering, engine splits, signature counts, and searchable context for source, destination, and message text.</p>
+                    <div class="hero-meta">
+                        <span class="pill">Source: <strong data-bind="source-label">Loading</strong></span>
+                        <span class="pill" data-bind="event-count">0 telemetry events</span>
+                        <span class="pill" data-bind="alert-count">0 alerts</span>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <label class="file-button">
+                        <input type="file" accept=".jsonl,.log,.txt" data-action="load-file">
+                        Load JSONL Log
+                    </label>
+                    <button class="button is-secondary" type="button" data-action="load-sample">Use Sample Data</button>
+                    <button class="button is-muted" type="button" data-action="clear-data">Reset Data</button>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <a class="nav-tab" href="index.html">Overview</a>
+                <a class="nav-tab is-active" href="alerts.html">Alerts</a>
+                <a class="nav-tab" href="traffic.html">Traffic</a>
+                <a class="nav-tab" href="control.html">Control</a>
+            </nav>
+        </header>
+
+        <section class="two-column">
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Alert Explorer</h2>
+                        <p class="panel-copy">Narrow by severity, engine, or free-text search. This is where an operator should spend most of their incident review time.</p>
+                    </div>
+                    <span class="pill" data-bind="alerts-visible-count">0 visible</span>
+                </div>
+
+                <div class="filters">
+                    <div class="field">
+                        <label for="severity-filter">Severity</label>
+                        <select id="severity-filter" data-filter="severity"></select>
+                    </div>
+                    <div class="field">
+                        <label for="engine-filter">Engine</label>
+                        <select id="engine-filter" data-filter="engine"></select>
+                    </div>
+                    <div class="field" style="flex: 1 1 280px;">
+                        <label for="alert-search">Search</label>
+                        <input id="alert-search" type="search" placeholder="message, signature, src, dst" data-filter="search">
+                    </div>
+                </div>
+
+                <div data-bind="alerts-table"></div>
+            </article>
+
+            <aside class="stack">
+                <article class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Signature Breakdown</h2>
+                            <p class="panel-copy">Which signatures are dominating the current dataset.</p>
+                        </div>
+                    </div>
+                    <div data-bind="alerts-signature-breakdown"></div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Featured Alerts</h2>
+                            <p class="panel-copy">A short feed for quick handoff or screenshot-ready incident context.</p>
+                        </div>
+                    </div>
+                    <div data-bind="alerts-featured"></div>
+                </article>
+            </aside>
+        </section>
+    </div>
+
+    <script src="assets/dashboard.js"></script>
+</body>
+</html>
